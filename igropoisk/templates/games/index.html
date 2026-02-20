@@ -1,0 +1,234 @@
+{% extends 'games/base.html' %}
+{% load static %}
+
+{% block title %}Игропоиск - Врывайся в игру!{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="container">
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1>Врывайся в игру</h1>
+                <p>Узнай о лучших играх, стримерах и игроках. Выбери то, что подойдёт тебе и начни поистине незабываемое приключение!</p>
+                <div class="btn-group">
+                    <a href="{% url 'game_menu' %}" class="btn btn-primary">Играть сейчас</a>
+                    <a href="#features" class="btn btn-secondary">Узнать больше</a>
+                </div>
+            </div>
+            <div class="hero-stats">
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <h3>Активных игроков</h3>
+                        <p>2.4M+</p>
+                    </div>
+                    <div class="stat-item">
+                        <h3>Доступных игр</h3>
+                        <p>{{ total_games }}+</p>
+                    </div>
+                    <div class="stat-item">
+                        <h3>Статей</h3>
+                        <p>{{ total_articles }}+</p>
+                    </div>
+                    <div class="stat-item">
+                        <h3>Турниров в месяц</h3>
+                        <p>240+</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features" id="features">
+    <div class="container">
+        <h2 class="section-title">Мы предоставляем удобный сервис</h2>
+        <p class="section-subtitle">Где вы можете узнать всё об игровой индустрии и начать поистине незабываемое приключение</p>
+        
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🎮</div>
+                <h3>Попробовать сейчас</h3>
+                <p>Мгновенный доступ к тысячам игр с возможностью тестирования перед покупкой</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📺</div>
+                <h3>Стримеры и игроки</h3>
+                <p>Следите за лучшими стримерами и находите команду для совместных игр</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⭐</div>
+                <h3>Купить подписку</h3>
+                <p>Премиум доступ ко всем функциям платформы и эксклюзивному контенту</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🛒</div>
+                <h3>Игры по скидкам</h3>
+                <p>Огромный выбор игр по лучшим ценам с регулярными распродажами</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Games Section -->
+{% if featured_games %}
+<section class="games-grid-section">
+    <div class="container">
+        <h2 class="section-title">Рекомендуемые игры</h2>
+        <div class="games-grid">
+            {% for game in featured_games %}
+            <div class="game-card">
+                <div class="game-image">
+                    <img src="{{ game.poster.url }}" alt="{{ game.title }}">
+                    {% if game.discount > 0 %}
+                    <div class="game-discount">-{{ game.discount }}%</div>
+                    {% endif %}
+                    <div class="game-rating">★ {{ game.rating }}</div>
+                </div>
+                <div class="game-content">
+                    <div class="game-genres">
+                        {% for category in game.categories.all|slice:":3" %}
+                        <span class="game-genre">{{ category.name }}</span>
+                        {% endfor %}
+                    </div>
+                    <h3 class="game-title">{{ game.title }}</h3>
+                    <p class="game-description">{{ game.short_description }}</p>
+                    <div class="game-meta">
+                        <div class="game-platforms">
+                            {% for platform in game.platforms.all|slice:":3" %}
+                            <span class="game-platform">{{ platform.name }}</span>
+                            {% endfor %}
+                        </div>
+                        <div class="game-price">
+                            {% if game.old_price %}
+                            <span class="game-price old">{{ game.old_price }} ₽</span>
+                            {% endif %}
+                            <span class="game-price">
+                                {% if game.is_free %}
+                                    Бесплатно
+                                {% else %}
+                                    {{ game.price }} ₽
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    <a href="{{ game.get_absolute_url }}" class="btn btn-primary">Подробнее об игре</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Новинки -->
+{% if new_games %}
+<section class="games-grid-section" style="background: rgba(15, 15, 27, 0.8);">
+    <div class="container">
+        <h2 class="section-title">Новинки</h2>
+        <div class="games-grid">
+            {% for game in new_games %}
+            <div class="game-card">
+                <div class="game-image">
+                    <img src="{{ game.poster.url }}" alt="{{ game.title }}">
+                    <div class="game-rating">★ {{ game.rating }}</div>
+                </div>
+                <div class="game-content">
+                    <div class="game-genres">
+                        {% for category in game.categories.all|slice:":3" %}
+                        <span class="game-genre">{{ category.name }}</span>
+                        {% endfor %}
+                    </div>
+                    <h3 class="game-title">{{ game.title }}</h3>
+                    <p class="game-description">{{ game.short_description }}</p>
+                    <div class="game-meta">
+                        <div class="game-platforms">
+                            {% for platform in game.platforms.all|slice:":3" %}
+                            <span class="game-platform">{{ platform.name }}</span>
+                            {% endfor %}
+                        </div>
+                        <div class="game-price">
+                            {% if game.old_price %}
+                            <span class="game-price old">{{ game.old_price }} ₽</span>
+                            {% endif %}
+                            <span class="game-price">
+                                {% if game.is_free %}
+                                    Бесплатно
+                                {% else %}
+                                    {{ game.price }} ₽
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    <a href="{{ game.get_absolute_url }}" class="btn btn-primary">Подробнее об игре</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Последние статьи -->
+{% if recent_articles %}
+<section class="articles-section">
+    <div class="container">
+        <h2 class="section-title">Последние статьи</h2>
+        <div class="articles-grid">
+            {% for article in recent_articles %}
+            <div class="article-card">
+                <img src="{{ article.image.url }}" alt="{{ article.title }}">
+                <div class="article-content">
+                    <h3>{{ article.title }}</h3>
+                    <p>{{ article.excerpt }}</p>
+                    <div class="article-meta">
+                        <span class="article-date">{{ article.created_at|date:"d E Y" }}</span>
+                        <span class="article-views">👁 {{ article.views }}</span>
+                    </div>
+                    <a href="{{ article.get_absolute_url }}" class="btn btn-secondary">Читать статью</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- CTA Section -->
+<section class="cta">
+    <div class="container">
+        <h2>Начни играть уже сегодня</h2>
+        <p>Присоединяйся к миллионам игроков по всему миру и открой для себя новый уровень гейминга</p>
+        <a href="{% url 'game_menu' %}" class="btn btn-primary">Начать бесплатно</a>
+    </div>
+</section>
+
+<style>
+    /* Дополнительные стили для статей на главной */
+    .articles-section {
+        padding: 80px 0;
+    }
+    
+    .article-meta {
+        display: flex;
+        gap: 1rem;
+        color: var(--gray);
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
+    }
+    
+    .articles-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 2rem;
+        margin-top: 2rem;
+    }
+    
+    @media (max-width: 768px) {
+        .articles-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}

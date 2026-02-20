@@ -1,0 +1,16 @@
+{% load static %}
+<header class="header">
+    <div class="container">
+        <div class="header-content">
+            <a href="{% url 'index' %}" class="logo">Игропоиск</a>
+            <nav class="nav">
+                <a href="{% url 'index' %}" {% if request.path == '/' %}class="active"{% endif %}>Главная</a>
+                <a href="{% url 'game_menu' %}" {% if 'games' in request.path %}class="active"{% endif %}>Игры</a>
+                <a href="#" {% if 'news' in request.path %}class="active"{% endif %}>Новости</a>
+                <a href="#" {% if 'teams' in request.path %}class="active"{% endif %}>Команды</a>
+                <a href="#" {% if 'shop' in request.path %}class="active"{% endif %}>Магазин</a>
+            </nav>
+            <button class="mobile-menu-btn">☰</button>
+        </div>
+    </div>
+</header>

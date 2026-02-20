@@ -1,0 +1,279 @@
+{% extends 'games/base.html' %}
+{% load static %}
+
+{% block title %}Каталог игр | Игропоиск{% endblock %}
+
+{% block content %}
+<!-- Games Hero Section -->
+<section class="games-hero">
+    <div class="container">
+        <div class="games-hero-content">
+            <h1>Каталог игр</h1>
+            <p>Откройте для себя тысячи игр во всех жанрах. Находите новые хиты, классику и скрытые жемчужины</p>
+        </div>
+    </div>
+</section>
+
+<!-- Games Filter -->
+<section class="games-filter">
+    <div class="container">
+        <div class="filter-container">
+            <div class="filter-tabs">
+                <a href="?category=all" class="filter-tab {% if not request.GET.category or request.GET.category == 'all' %}active{% endif %}">Все игры</a>
+                {% for category in categories %}
+                <a href="?category={{ category.slug }}" class="filter-tab {% if request.GET.category == category.slug %}active{% endif %}">{{ category.name }}</a>
+                {% endfor %}
+            </div>
+            <div class="filter-controls">
+                <div class="select-box">
+                    <select id="sort-by" onchange="updateSort(this.value)">
+                        <option value="popular" {% if request.GET.sort == 'popular' %}selected{% endif %}>По популярности</option>
+                        <option value="newest" {% if request.GET.sort == 'newest' %}selected{% endif %}>Сначала новые</option>
+                        <option value="price-low" {% if request.GET.sort == 'price-low' %}selected{% endif %}>Сначала дешевые</option>
+                        <option value="price-high" {% if request.GET.sort == 'price-high' %}selected{% endif %}>Сначала дорогие</option>
+                        <option value="rating" {% if request.GET.sort == 'rating' %}selected{% endif %}>По рейтингу</option>
+                    </select>
+                </div>
+                <div class="select-box">
+                    <select id="platform" onchange="updatePlatform(this.value)">
+                        <option value="all" {% if not request.GET.platform or request.GET.platform == 'all' %}selected{% endif %}>Все платформы</option>
+                        {% for platform in platforms %}
+                        <option value="{{ platform.name|lower }}" {% if request.GET.platform == platform.name|lower %}selected{% endif %}>{{ platform.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Games Slider -->
+{% if featured_slides %}
+<section class="featured-games">
+    <div class="container">
+        <h2 class="section-title">Рекомендуем</h2>
+        <div class="featured-slider">
+            {% for game in featured_slides %}
+            <div class="featured-slide {% if forloop.first %}active{% endif %}">
+                <div class="featured-image">
+                    <img src="{{ game.background_image.url }}" alt="{{ game.title }}">
+                </div>
+                <div class="featured-content">
+                    <div class="featured-badge">
+                        {% if forloop.first %}Игра месяца{% elif forloop.counter == 2 %}Бестселлер{% else %}Новинка{% endif %}
+                    </div>
+                    <h3 class="featured-title">{{ game.title }}</h3>
+                    <p class="featured-description">{{ game.short_description }}</p>
+                    <a href="{{ game.get_absolute_url }}" class="btn btn-primary">Подробнее об игре</a>
+                </div>
+            </div>
+            {% endfor %}
+            
+            {% if featured_slides|length > 1 %}
+            <div class="slider-controls">
+                <button class="slider-btn prev">‹</button>
+                <button class="slider-btn next">›</button>
+            </div>
+            
+            <div class="slider-dots">
+                {% for game in featured_slides %}
+                <div class="slider-dot {% if forloop.first %}active{% endif %}" data-slide="{{ forloop.counter0 }}"></div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Games Grid -->
+<section class="games-grid-section">
+    <div class="container">
+        <h2 class="section-title">Все игры</h2>
+        
+        {% if games %}
+        <div class="games-grid">
+            {% for game in games %}
+            <div class="game-card">
+                <div class="game-image">
+                    <img src="{{ game.poster.url }}" alt="{{ game.title }}">
+                    {% if game.discount > 0 %}
+                    <div class="game-discount">-{{ game.discount }}%</div>
+                    {% endif %}
+                    <div class="game-rating">★ {{ game.rating }}</div>
+                </div>
+                <div class="game-content">
+                    <div class="game-genres">
+                        {% for category in game.categories.all|slice:":3" %}
+                        <span class="game-genre">{{ category.name }}</span>
+                        {% endfor %}
+                    </div>
+                    <h3 class="game-title">{{ game.title }}</h3>
+                    <p class="game-description">{{ game.short_description }}</p>
+                    <div class="game-meta">
+                        <div class="game-platforms">
+                            {% for platform in game.platforms.all|slice:":4" %}
+                            <span class="game-platform">{{ platform.name }}</span>
+                            {% endfor %}
+                        </div>
+                        <div class="game-price">
+                            {% if game.old_price %}
+                            <span class="game-price old">{{ game.old_price }} ₽</span>
+                            {% endif %}
+                            {% if game.is_free %}
+                                Бесплатно
+                            {% else %}
+                                {{ game.price }} ₽
+                            {% endif %}
+                        </div>
+                    </div>
+                    <a href="{{ game.get_absolute_url }}" class="btn btn-primary">Подробнее об игре</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Pagination -->
+        {% if games.paginator.num_pages > 1 %}
+        <div class="pagination">
+            {% if games.has_previous %}
+            <a href="?page=1{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}{% if request.GET.platform %}&platform={{ request.GET.platform }}{% endif %}" class="page-btn">«</a>
+            <a href="?page={{ games.previous_page_number }}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}{% if request.GET.platform %}&platform={{ request.GET.platform }}{% endif %}" class="page-btn">‹</a>
+            {% endif %}
+            
+            {% for num in games.paginator.page_range %}
+                {% if games.number == num %}
+                <span class="page-btn active">{{ num }}</span>
+                {% elif num > games.number|add:'-3' and num < games.number|add:'3' %}
+                <a href="?page={{ num }}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}{% if request.GET.platform %}&platform={{ request.GET.platform }}{% endif %}" class="page-btn">{{ num }}</a>
+                {% endif %}
+            {% endfor %}
+            
+            {% if games.has_next %}
+            <a href="?page={{ games.next_page_number }}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}{% if request.GET.platform %}&platform={{ request.GET.platform }}{% endif %}" class="page-btn">›</a>
+            <a href="?page={{ games.paginator.num_pages }}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}{% if request.GET.platform %}&platform={{ request.GET.platform }}{% endif %}" class="page-btn">»</a>
+            {% endif %}
+        </div>
+        {% endif %}
+        
+        {% else %}
+        <div class="no-results">
+            <h3>Игры не найдены</h3>
+            <p>Попробуйте изменить параметры фильтрации</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<style>
+    /* Дополнительные стили для страницы каталога */
+    .games-hero {
+        min-height: 50vh;
+        display: flex;
+        align-items: center;
+        padding: 120px 0 80px;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .games-hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(rgba(15, 15, 27, 0.9), rgba(26, 26, 46, 0.95)), 
+                    url('https://images.unsplash.com/photo-1550745165-9bc0b252726f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+        background-size: cover;
+        background-position: center;
+        z-index: -1;
+    }
+    
+    .games-hero-content {
+        text-align: center;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    
+    .games-hero h1 {
+        font-size: 3.5rem;
+        font-weight: 800;
+        line-height: 1.1;
+        margin-bottom: 1.5rem;
+        background: linear-gradient(45deg, var(--light), var(--accent));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    
+    .games-hero p {
+        font-size: 1.2rem;
+        color: var(--gray);
+        margin-bottom: 2.5rem;
+        line-height: 1.8;
+    }
+    
+    .no-results {
+        text-align: center;
+        padding: 4rem;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 15px;
+    }
+    
+    .no-results h3 {
+        font-size: 1.8rem;
+        margin-bottom: 1rem;
+        color: var(--light);
+    }
+    
+    .no-results p {
+        color: var(--gray);
+    }
+    
+    @media (max-width: 768px) {
+        .games-hero h1 {
+            font-size: 2.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Функции для фильтрации
+    function updateSort(value) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('sort', value);
+        window.location.href = url.toString();
+    }
+    
+    function updatePlatform(value) {
+        const url = new URL(window.location.href);
+        if (value === 'all') {
+            url.searchParams.delete('platform');
+        } else {
+            url.searchParams.set('platform', value);
+        }
+        window.location.href = url.toString();
+    }
+    
+    // Сохраняем параметры фильтрации при клике на категории
+    document.querySelectorAll('.filter-tab').forEach(tab => {
+        tab.addEventListener('click', function(e) {
+            e.preventDefault();
+            const url = new URL(this.href);
+            
+            // Сохраняем текущие параметры сортировки и платформы
+            const currentUrl = new URL(window.location.href);
+            if (currentUrl.searchParams.has('sort')) {
+                url.searchParams.set('sort', currentUrl.searchParams.get('sort'));
+            }
+            if (currentUrl.searchParams.has('platform')) {
+                url.searchParams.set('platform', currentUrl.searchParams.get('platform'));
+            }
+            
+            window.location.href = url.toString();
+        });
+    });
+</script>
+{% endblock %}
